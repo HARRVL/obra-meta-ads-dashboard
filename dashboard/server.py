@@ -76,6 +76,11 @@ def logout():
 
 # ── Pages ─────────────────────────────────────────────────────────────────────
 
+@app.route("/logo.png")
+def logo():
+    return send_from_directory(str(STATIC_DIR), "logo.png")
+
+
 @app.route("/")
 @require_auth
 def index():

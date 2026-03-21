@@ -9,16 +9,19 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:      #f4f5f7;
-      --surface: #ffffff;
-      --border:  #e2e5ea;
-      --text:    #1c1e21;
-      --muted:   #6b7280;
-      --accent:  #1877f2;
-      --green:   #16a34a;
-      --red:     #e74c3c;
-      --radius:  10px;
-      --shadow:  0 1px 4px rgba(0,0,0,.08);
+      --bg:       #0a0a0a;
+      --surface:  #111111;
+      --surface2: #1a1a1a;
+      --surface3: #222222;
+      --border:   #2a2a2a;
+      --text:     #f0f0f0;
+      --muted:    #888888;
+      --subtle:   #444444;
+      --accent:   #1877f2;
+      --green:    #22c55e;
+      --red:      #f87171;
+      --radius:   10px;
+      --shadow:   0 2px 8px rgba(0,0,0,.4);
     }
 
     body {
@@ -33,12 +36,30 @@
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      padding: 12px 28px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
-    header h1 { font-size: 17px; font-weight: 600; }
+
+    .header-logo img {
+      height: 32px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
 
     .refresh-btn {
       margin-left: auto;
@@ -52,10 +73,24 @@
       cursor: pointer;
       transition: opacity .15s;
     }
-    .refresh-btn:hover { opacity: .88; }
-    .refresh-btn:disabled { opacity: .5; cursor: default; }
+    .refresh-btn:hover    { opacity: .85; }
+    .refresh-btn:disabled { opacity: .4; cursor: default; }
 
-    /* ── Date range toolbar ── */
+    .signout-btn {
+      margin-left: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 7px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color .15s, color .15s;
+    }
+    .signout-btn:hover { color: var(--red); border-color: var(--red); }
+
+    /* ── Date toolbar ── */
     .date-toolbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -81,39 +116,24 @@
       white-space: nowrap;
     }
     .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .preset-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .preset-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-    .date-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-      margin: 0 4px;
-    }
+    .date-divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
 
-    .custom-range {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .custom-range { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+
     .custom-range input[type="date"] {
       border: 1px solid var(--border);
       border-radius: 6px;
       padding: 5px 8px;
       font-size: 12px;
       color: var(--text);
-      background: var(--surface);
+      background: var(--surface2);
       cursor: pointer;
+      color-scheme: dark;
     }
-    .custom-range input[type="date"]:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
+    .custom-range input[type="date"]:focus { outline: none; border-color: var(--accent); }
+
     .apply-btn {
       background: none;
       border: 1px solid var(--accent);
@@ -127,12 +147,7 @@
     }
     .apply-btn:hover { background: var(--accent); color: #fff; }
 
-    .range-label {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--muted);
-      font-style: italic;
-    }
+    .range-label { margin-left: auto; font-size: 12px; color: var(--subtle); font-style: italic; }
 
     /* ── Main ── */
     main { padding: 24px 28px; max-width: 1400px; }
@@ -149,10 +164,13 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
     }
-    .kpi-card.highlight { border-color: #bbf7d0; background: #f0fdf4; }
+    .kpi-card.highlight {
+      border-color: rgba(34,197,94,.2);
+      background: rgba(34,197,94,.04);
+    }
 
     .kpi-card .label {
       font-size: 11px;
@@ -172,11 +190,7 @@
     }
     .kpi-card.highlight .value { color: var(--green); }
 
-    .kpi-card .sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .kpi-card .sub { font-size: 11px; color: var(--subtle); margin-top: 4px; }
 
     /* ── Section ── */
     .section {
@@ -192,6 +206,7 @@
       border-bottom: 1px solid var(--border);
       font-weight: 600;
       font-size: 14px;
+      color: var(--text);
     }
     .section-body { padding: 20px; }
 
@@ -212,7 +227,7 @@
       text-transform: uppercase;
       letter-spacing: .04em;
       border-bottom: 1px solid var(--border);
-      background: #fafbfc;
+      background: var(--surface2);
       cursor: pointer;
       user-select: none;
       white-space: nowrap;
@@ -221,28 +236,28 @@
     thead th.sorted { color: var(--accent); }
     thead th.sorted::after { content: " ↓"; }
     thead th.sorted.asc::after { content: " ↑"; }
-    thead th.roas-col { color: var(--green); }
-    thead th.roas-col:hover { color: #15803d; }
-    thead th.roas-col.sorted { color: var(--green); }
+    thead th.roas-col { color: var(--green); opacity: .8; }
+    thead th.roas-col:hover { opacity: 1; }
+    thead th.roas-col.sorted { opacity: 1; }
 
     tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
     tbody tr:last-child { border-bottom: none; }
-    tbody tr:hover { background: #f8f9fb; }
+    tbody tr:hover { background: var(--surface2); }
 
-    tbody td { padding: 10px 14px; }
+    tbody td { padding: 10px 14px; color: var(--text); }
     tbody td.name { font-weight: 500; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    tbody td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    tbody td.num { font-variant-numeric: tabular-nums; text-align: right; color: #ccc; }
     tbody td.roas-val { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
 
     .spend-bar { display: flex; align-items: center; gap: 8px; }
-    .spend-bar .bar-track { flex: 1; background: #e7f0fd; border-radius: 4px; height: 6px; min-width: 50px; }
-    .spend-bar .bar-fill  { background: var(--accent); border-radius: 4px; height: 6px; }
+    .spend-bar .bar-track { flex: 1; background: rgba(24,119,242,.12); border-radius: 4px; height: 5px; min-width: 50px; }
+    .spend-bar .bar-fill  { background: var(--accent); border-radius: 4px; height: 5px; }
 
     /* ── Skeleton ── */
     .skeleton { animation: pulse 1.4s ease-in-out infinite; }
-    .skeleton .value { background: #e2e5ea; border-radius: 4px; height: 26px; width: 80%; color: transparent; }
-    .skeleton .sub   { background: #e2e5ea; border-radius: 4px; height: 11px; width: 50%; margin-top: 6px; color: transparent; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    .skeleton .value { background: var(--surface2); border-radius: 4px; height: 26px; width: 80%; color: transparent; }
+    .skeleton .sub   { background: var(--surface2); border-radius: 4px; height: 11px; width: 50%; margin-top: 6px; color: transparent; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
 
     .error-msg { color: var(--red); font-size: 13px; padding: 12px; }
   </style>
@@ -250,13 +265,13 @@
 <body>
 
 <header>
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-    <rect width="24" height="24" rx="6" fill="#1877F2"/>
-    <path d="M13.5 8.5H15V6H13.5C11.567 6 10 7.567 10 9.5V11H8.5V13.5H10V18H12.5V13.5H14.5L15 11H12.5V9.5C12.5 8.948 12.948 8.5 13.5 8.5Z" fill="white"/>
-  </svg>
+  <div class="header-logo">
+    <img src="/logo.png" alt="Logo" />
+  </div>
+  <div class="header-divider"></div>
   <h1>Meta Ads · Yunoscales</h1>
   <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">Refresh</button>
-  <a href="/logout" style="margin-left:8px;font-size:13px;color:var(--muted);text-decoration:none;padding:7px 14px;border:1px solid var(--border);border-radius:var(--radius);" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">Sign out</a>
+  <a href="/logout" class="signout-btn">Sign out</a>
 </header>
 
 <div class="date-toolbar">
@@ -270,9 +285,9 @@
   </div>
   <div class="date-divider"></div>
   <div class="custom-range">
-    <input type="date" id="since-input" placeholder="From" />
+    <input type="date" id="since-input" />
     <span>→</span>
-    <input type="date" id="until-input" placeholder="To" />
+    <input type="date" id="until-input" />
     <button class="apply-btn" onclick="applyCustomRange()">Apply</button>
   </div>
   <span class="range-label" id="range-label">Last 30 days</span>
@@ -306,7 +321,7 @@
             </tr>
           </thead>
           <tbody id="campaign-body">
-            <tr><td colspan="8" style="padding:20px;color:#6b7280">Loading campaigns…</td></tr>
+            <tr><td colspan="8" style="padding:20px;color:#555">Loading campaigns…</td></tr>
           </tbody>
         </table>
       </div>
@@ -321,12 +336,8 @@
   let customUntil  = null;
 
   const PRESET_LABELS = {
-    last_7d:    "Last 7 days",
-    last_14d:   "Last 14 days",
-    last_30d:   "Last 30 days",
-    last_90d:   "Last 90 days",
-    this_month: "This month",
-    last_month: "Last month",
+    last_7d: "Last 7 days", last_14d: "Last 14 days", last_30d: "Last 30 days",
+    last_90d: "Last 90 days", this_month: "This month", last_month: "Last month",
   };
 
   function dateQueryString() {
@@ -339,7 +350,6 @@
     return PRESET_LABELS[activePreset] || activePreset;
   }
 
-  // Preset buttons
   document.querySelectorAll(".preset-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       activePreset = btn.dataset.preset;
@@ -349,7 +359,6 @@
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("range-label").textContent = rangeLabel();
-      document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
       loadAll();
     });
   });
@@ -362,7 +371,6 @@
     customUntil = until;
     document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
     document.getElementById("range-label").textContent = rangeLabel();
-    document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
     loadAll();
   }
 
@@ -417,10 +425,10 @@
   }
 
   function roasColor(v) {
-    if (v === 0) return "color:var(--muted)";
-    if (v >= 3)  return "color:var(--green)";
-    if (v < 1)   return "color:var(--red)";
-    return "";
+    if (v === 0) return "color:#555";
+    if (v >= 3)  return "color:#22c55e";
+    if (v < 1)   return "color:#f87171";
+    return "color:#f0f0f0";
   }
 
   function sortAndRender() {
@@ -431,7 +439,7 @@
     });
     const tbody = document.getElementById("campaign-body");
     if (!sorted.length) {
-      tbody.innerHTML = `<tr><td colspan="8" style="padding:20px;color:#6b7280">No campaigns found for this period.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="padding:20px;color:#555">No campaigns found for this period.</td></tr>`;
       return;
     }
     tbody.innerHTML = sorted.map(r => `
@@ -439,7 +447,7 @@
         <td class="name" title="${r.name}">${r.name}</td>
         <td class="num">
           <div class="spend-bar">
-            <span>${fmt.currency(r.spend)}</span>
+            <span style="color:#f0f0f0">${fmt.currency(r.spend)}</span>
             <div class="bar-track"><div class="bar-fill" style="width:${(r.spend/maxSpend*100).toFixed(1)}%"></div></div>
           </div>
         </td>
@@ -482,13 +490,13 @@
         datasets: [
           {
             label: "Spend ($)", data: spendArr,
-            borderColor: "#1877f2", backgroundColor: "rgba(24,119,242,.07)",
+            borderColor: "#1877f2", backgroundColor: "rgba(24,119,242,.1)",
             borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
             tension: 0.3, fill: true, yAxisID: "y",
           },
           {
             label: "Clicks", data: clickArr,
-            borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,.07)",
+            borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,.08)",
             borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
             tension: 0.3, fill: true, yAxisID: "y1",
           },
@@ -499,8 +507,13 @@
         maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { position: "top", labels: { boxWidth: 12, font: { size: 12 } } },
+          legend: { position: "top", labels: { boxWidth: 12, font: { size: 12 }, color: "#888" } },
           tooltip: {
+            backgroundColor: "#1a1a1a",
+            borderColor: "#2a2a2a",
+            borderWidth: 1,
+            titleColor: "#f0f0f0",
+            bodyColor: "#aaa",
             callbacks: {
               label: ctx => ctx.dataset.yAxisID === "y"
                 ? ` Spend: $${ctx.parsed.y.toFixed(2)}`
@@ -509,9 +522,20 @@
           },
         },
         scales: {
-          x:  { grid: { color: "#f0f0f0" }, ticks: { font: { size: 11 } } },
-          y:  { position: "left",  grid: { color: "#f0f0f0" }, ticks: { font: { size: 11 }, callback: v => `$${v}` } },
-          y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { font: { size: 11 } } },
+          x: {
+            grid: { color: "#1e1e1e" },
+            ticks: { font: { size: 11 }, color: "#666" },
+          },
+          y: {
+            position: "left",
+            grid: { color: "#1e1e1e" },
+            ticks: { font: { size: 11 }, color: "#666", callback: v => `$${v}` },
+          },
+          y1: {
+            position: "right",
+            grid: { drawOnChartArea: false },
+            ticks: { font: { size: 11 }, color: "#666" },
+          },
         },
       },
     });
