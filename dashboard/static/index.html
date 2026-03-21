@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meta Ads Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f4f5f7;
+      --surface:   #ffffff;
+      --border:    #e2e5ea;
+      --text:      #1c1e21;
+      --muted:     #6b7280;
+      --accent:    #1877f2;
+      --accent2:   #42b883;
+      --red:       #e74c3c;
+      --radius:    10px;
+      --shadow:    0 1px 4px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    header h1 { font-size: 18px; font-weight: 600; }
+
+    .badge {
+      background: #e7f0fd;
+      color: var(--accent);
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .refresh-btn {
+      margin-left: auto;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 7px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .refresh-btn:hover { opacity: .88; }
+    .refresh-btn:disabled { opacity: .5; cursor: default; }
+
+    main { padding: 24px 28px; max-width: 1280px; }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card .label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      margin-bottom: 8px;
+    }
+
+    .kpi-card .value {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .kpi-card .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Section */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .section-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .section-body { padding: 20px; }
+
+    /* Chart */
+    .chart-wrap { position: relative; height: 260px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 600;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      border-bottom: 1px solid var(--border);
+      background: #fafbfc;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    thead th:hover { color: var(--accent); }
+    thead th.sorted { color: var(--accent); }
+    thead th.sorted::after { content: " ↓"; }
+    thead th.sorted.asc::after { content: " ↑"; }
+
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #f8f9fb; }
+
+    tbody td { padding: 10px 14px; }
+    tbody td.name { font-weight: 500; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    tbody td.num { font-variant-numeric: tabular-nums; text-align: right; }
+
+    .spend-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .spend-bar .bar-track {
+      flex: 1;
+      background: #e7f0fd;
+      border-radius: 4px;
+      height: 6px;
+      min-width: 60px;
+    }
+    .spend-bar .bar-fill {
+      background: var(--accent);
+      border-radius: 4px;
+      height: 6px;
+    }
+
+    /* Skeleton loader */
+    .skeleton { animation: pulse 1.4s ease-in-out infinite; }
+    .skeleton .value { background: #e2e5ea; border-radius: 4px; height: 28px; width: 80%; color: transparent; }
+    .skeleton .sub   { background: #e2e5ea; border-radius: 4px; height: 12px; width: 50%; margin-top: 6px; color: transparent; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .5; }
+    }
+
+    .error-msg { color: var(--red); font-size: 13px; padding: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="24" height="24" rx="6" fill="#1877F2"/>
+    <path d="M13.5 8.5H15V6H13.5C11.567 6 10 7.567 10 9.5V11H8.5V13.5H10V18H12.5V13.5H14.5L15 11H12.5V9.5C12.5 8.948 12.948 8.5 13.5 8.5Z" fill="white"/>
+  </svg>
+  <h1>Meta Ads Dashboard</h1>
+  <span class="badge" id="date-range">Last 30 days</span>
+  <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">Refresh</button>
+</header>
+
+<main>
+  <div class="kpi-grid" id="kpi-grid">
+    <!-- populated by JS -->
+  </div>
+
+  <div class="section">
+    <div class="section-header">30-Day Trend</div>
+    <div class="section-body">
+      <div class="chart-wrap">
+        <canvas id="trend-chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">Campaigns</div>
+    <div class="section-body" style="padding:0">
+      <div class="table-wrap">
+        <table id="campaign-table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th data-col="spend" class="sorted">Spend</th>
+              <th data-col="impressions">Impressions</th>
+              <th data-col="clicks">Clicks</th>
+              <th data-col="ctr">CTR</th>
+              <th data-col="cpc">CPC</th>
+              <th data-col="cpm">CPM</th>
+            </tr>
+          </thead>
+          <tbody id="campaign-body">
+            <tr><td colspan="7" style="padding:20px;color:#6b7280">Loading campaigns…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  // ── Formatters ──────────────────────────────────────────────────────────────
+  const fmt = {
+    currency: v => `$${Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})}`,
+    number:   v => Number(v).toLocaleString("en-US"),
+    pct:      v => `${Number(v).toFixed(2)}%`,
+    dollar:   v => `$${Number(v).toFixed(2)}`,
+  };
+
+  // ── KPI config ──────────────────────────────────────────────────────────────
+  const KPI_DEFS = [
+    { key: "spend",       label: "Total Spend",   format: fmt.currency, sub: "USD" },
+    { key: "impressions", label: "Impressions",   format: fmt.number,   sub: "Total views" },
+    { key: "clicks",      label: "Clicks",        format: fmt.number,   sub: "Link clicks" },
+    { key: "ctr",         label: "CTR",           format: fmt.pct,      sub: "Click-through rate" },
+    { key: "cpc",         label: "CPC",           format: fmt.dollar,   sub: "Cost per click" },
+    { key: "cpm",         label: "CPM",           format: fmt.dollar,   sub: "Cost per 1k impressions" },
+  ];
+
+  // ── Render KPI cards ────────────────────────────────────────────────────────
+  function renderSkeletonCards() {
+    const grid = document.getElementById("kpi-grid");
+    grid.innerHTML = KPI_DEFS.map(k => `
+      <div class="kpi-card skeleton">
+        <div class="label">${k.label}</div>
+        <div class="value">&nbsp;</div>
+        <div class="sub">&nbsp;</div>
+      </div>`).join("");
+  }
+
+  function renderSummary(data) {
+    const grid = document.getElementById("kpi-grid");
+    grid.innerHTML = KPI_DEFS.map(k => `
+      <div class="kpi-card">
+        <div class="label">${k.label}</div>
+        <div class="value">${k.format(data[k.key])}</div>
+        <div class="sub">${k.sub}</div>
+      </div>`).join("");
+  }
+
+  // ── Render campaign table ───────────────────────────────────────────────────
+  let campaignData = [];
+  let sortCol = "spend";
+  let sortAsc = false;
+
+  function renderCampaigns(rows) {
+    campaignData = rows;
+    sortAndRender();
+    setupTableSort();
+  }
+
+  function sortAndRender() {
+    const maxSpend = Math.max(...campaignData.map(r => r.spend), 1);
+    const sorted = [...campaignData].sort((a, b) => {
+      const v = a[sortCol] < b[sortCol] ? -1 : a[sortCol] > b[sortCol] ? 1 : 0;
+      return sortAsc ? v : -v;
+    });
+    const tbody = document.getElementById("campaign-body");
+    if (!sorted.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:20px;color:#6b7280">No campaigns found for this period.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = sorted.map(r => `
+      <tr>
+        <td class="name" title="${r.name}">${r.name}</td>
+        <td class="num">
+          <div class="spend-bar">
+            <span>${fmt.currency(r.spend)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(r.spend/maxSpend*100).toFixed(1)}%"></div></div>
+          </div>
+        </td>
+        <td class="num">${fmt.number(r.impressions)}</td>
+        <td class="num">${fmt.number(r.clicks)}</td>
+        <td class="num">${fmt.pct(r.ctr)}</td>
+        <td class="num">${fmt.dollar(r.cpc)}</td>
+        <td class="num">${fmt.dollar(r.cpm)}</td>
+      </tr>`).join("");
+  }
+
+  function setupTableSort() {
+    document.querySelectorAll("#campaign-table thead th[data-col]").forEach(th => {
+      th.addEventListener("click", () => {
+        const col = th.dataset.col;
+        if (sortCol === col) { sortAsc = !sortAsc; }
+        else { sortCol = col; sortAsc = false; }
+        document.querySelectorAll("thead th").forEach(t => {
+          t.classList.remove("sorted", "asc");
+        });
+        th.classList.add("sorted");
+        if (sortAsc) th.classList.add("asc");
+        sortAndRender();
+      });
+    });
+  }
+
+  // ── Trend chart ─────────────────────────────────────────────────────────────
+  let trendChart = null;
+
+  function renderTrend(rows) {
+    const labels   = rows.map(r => r.date.slice(5));   // MM-DD
+    const spendArr = rows.map(r => r.spend);
+    const clickArr = rows.map(r => r.clicks);
+
+    const ctx = document.getElementById("trend-chart").getContext("2d");
+    if (trendChart) trendChart.destroy();
+
+    trendChart = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Spend ($)",
+            data: spendArr,
+            borderColor: "#1877f2",
+            backgroundColor: "rgba(24,119,242,.08)",
+            borderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            tension: 0.3,
+            fill: true,
+            yAxisID: "y",
+          },
+          {
+            label: "Clicks",
+            data: clickArr,
+            borderColor: "#42b883",
+            backgroundColor: "rgba(66,184,131,.08)",
+            borderWidth: 2,
+            pointRadius: 3,
+            pointHoverRadius: 5,
+            tension: 0.3,
+            fill: true,
+            yAxisID: "y1",
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { position: "top", labels: { boxWidth: 12, font: { size: 12 } } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ctx.dataset.yAxisID === "y"
+                ? ` Spend: $${ctx.parsed.y.toFixed(2)}`
+                : ` Clicks: ${ctx.parsed.y.toLocaleString()}`,
+            },
+          },
+        },
+        scales: {
+          x:  { grid: { color: "#f0f0f0" }, ticks: { font: { size: 11 } } },
+          y:  { position: "left",  grid: { color: "#f0f0f0" }, ticks: { font: { size: 11 }, callback: v => `$${v}` } },
+          y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { font: { size: 11 } } },
+        },
+      },
+    });
+  }
+
+  // ── Load all data ────────────────────────────────────────────────────────────
+  async function loadAll() {
+    const btn = document.getElementById("refresh-btn");
+    btn.disabled = true;
+    btn.textContent = "Loading…";
+    renderSkeletonCards();
+
+    try {
+      const [summary, campaigns, daily] = await Promise.all([
+        fetch("/api/summary").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+        fetch("/api/campaigns").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+        fetch("/api/daily").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+      ]);
+      renderSummary(summary);
+      renderCampaigns(campaigns);
+      renderTrend(daily);
+    } catch (err) {
+      document.getElementById("kpi-grid").innerHTML =
+        `<div class="error-msg">Error loading data: ${err.message}. Check the server console.</div>`;
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Refresh";
+    }
+  }
+
+  loadAll();
+</script>
+</body>
+</html>
