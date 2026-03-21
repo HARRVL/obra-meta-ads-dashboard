@@ -9,16 +9,16 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:        #f4f5f7;
-      --surface:   #ffffff;
-      --border:    #e2e5ea;
-      --text:      #1c1e21;
-      --muted:     #6b7280;
-      --accent:    #1877f2;
-      --accent2:   #42b883;
-      --red:       #e74c3c;
-      --radius:    10px;
-      --shadow:    0 1px 4px rgba(0,0,0,.08);
+      --bg:      #f4f5f7;
+      --surface: #ffffff;
+      --border:  #e2e5ea;
+      --text:    #1c1e21;
+      --muted:   #6b7280;
+      --accent:  #1877f2;
+      --green:   #16a34a;
+      --red:     #e74c3c;
+      --radius:  10px;
+      --shadow:  0 1px 4px rgba(0,0,0,.08);
     }
 
     body {
@@ -29,25 +29,16 @@
       line-height: 1.5;
     }
 
+    /* ── Header ── */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 16px 28px;
+      padding: 14px 28px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
-
-    header h1 { font-size: 18px; font-weight: 600; }
-
-    .badge {
-      background: #e7f0fd;
-      color: var(--accent);
-      border-radius: 20px;
-      padding: 2px 10px;
-      font-size: 12px;
-      font-weight: 500;
-    }
+    header h1 { font-size: 17px; font-weight: 600; }
 
     .refresh-btn {
       margin-left: auto;
@@ -64,76 +55,153 @@
     .refresh-btn:hover { opacity: .88; }
     .refresh-btn:disabled { opacity: .5; cursor: default; }
 
-    main { padding: 24px 28px; max-width: 1280px; }
+    /* ── Date range toolbar ── */
+    .date-toolbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    /* KPI Cards */
+    .preset-group { display: flex; gap: 4px; }
+
+    .preset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all .12s;
+      white-space: nowrap;
+    }
+    .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .preset-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .date-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    .custom-range {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .custom-range input[type="date"] {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .custom-range input[type="date"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .apply-btn {
+      background: none;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      cursor: pointer;
+      transition: all .12s;
+    }
+    .apply-btn:hover { background: var(--accent); color: #fff; }
+
+    .range-label {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* ── Main ── */
+    main { padding: 24px 28px; max-width: 1400px; }
+
+    /* ── KPI Cards ── */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 16px 18px;
       box-shadow: var(--shadow);
     }
+    .kpi-card.highlight { border-color: #bbf7d0; background: #f0fdf4; }
 
     .kpi-card .label {
-      font-size: 12px;
-      font-weight: 500;
+      font-size: 11px;
+      font-weight: 600;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: .04em;
+      letter-spacing: .05em;
       margin-bottom: 8px;
     }
+    .kpi-card.highlight .label { color: var(--green); }
 
     .kpi-card .value {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 700;
       color: var(--text);
       line-height: 1.1;
     }
+    .kpi-card.highlight .value { color: var(--green); }
 
     .kpi-card .sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--muted);
       margin-top: 4px;
     }
 
-    /* Section */
+    /* ── Section ── */
     .section {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       overflow: hidden;
     }
-
     .section-header {
-      padding: 14px 20px;
+      padding: 13px 20px;
       border-bottom: 1px solid var(--border);
       font-weight: 600;
       font-size: 14px;
     }
-
     .section-body { padding: 20px; }
 
-    /* Chart */
+    /* ── Chart ── */
     .chart-wrap { position: relative; height: 260px; }
 
-    /* Table */
+    /* ── Table ── */
     .table-wrap { overflow-x: auto; }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
 
     thead th {
       text-align: left;
@@ -149,47 +217,32 @@
       user-select: none;
       white-space: nowrap;
     }
-
     thead th:hover { color: var(--accent); }
     thead th.sorted { color: var(--accent); }
     thead th.sorted::after { content: " ↓"; }
     thead th.sorted.asc::after { content: " ↑"; }
+    thead th.roas-col { color: var(--green); }
+    thead th.roas-col:hover { color: #15803d; }
+    thead th.roas-col.sorted { color: var(--green); }
 
     tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
     tbody tr:last-child { border-bottom: none; }
     tbody tr:hover { background: #f8f9fb; }
 
     tbody td { padding: 10px 14px; }
-    tbody td.name { font-weight: 500; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    tbody td.name { font-weight: 500; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     tbody td.num { font-variant-numeric: tabular-nums; text-align: right; }
+    tbody td.roas-val { font-variant-numeric: tabular-nums; text-align: right; font-weight: 600; }
 
-    .spend-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .spend-bar .bar-track {
-      flex: 1;
-      background: #e7f0fd;
-      border-radius: 4px;
-      height: 6px;
-      min-width: 60px;
-    }
-    .spend-bar .bar-fill {
-      background: var(--accent);
-      border-radius: 4px;
-      height: 6px;
-    }
+    .spend-bar { display: flex; align-items: center; gap: 8px; }
+    .spend-bar .bar-track { flex: 1; background: #e7f0fd; border-radius: 4px; height: 6px; min-width: 50px; }
+    .spend-bar .bar-fill  { background: var(--accent); border-radius: 4px; height: 6px; }
 
-    /* Skeleton loader */
+    /* ── Skeleton ── */
     .skeleton { animation: pulse 1.4s ease-in-out infinite; }
-    .skeleton .value { background: #e2e5ea; border-radius: 4px; height: 28px; width: 80%; color: transparent; }
-    .skeleton .sub   { background: #e2e5ea; border-radius: 4px; height: 12px; width: 50%; margin-top: 6px; color: transparent; }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: .5; }
-    }
+    .skeleton .value { background: #e2e5ea; border-radius: 4px; height: 26px; width: 80%; color: transparent; }
+    .skeleton .sub   { background: #e2e5ea; border-radius: 4px; height: 11px; width: 50%; margin-top: 6px; color: transparent; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
 
     .error-msg { color: var(--red); font-size: 13px; padding: 12px; }
   </style>
@@ -197,26 +250,40 @@
 <body>
 
 <header>
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
     <rect width="24" height="24" rx="6" fill="#1877F2"/>
     <path d="M13.5 8.5H15V6H13.5C11.567 6 10 7.567 10 9.5V11H8.5V13.5H10V18H12.5V13.5H14.5L15 11H12.5V9.5C12.5 8.948 12.948 8.5 13.5 8.5Z" fill="white"/>
   </svg>
-  <h1>Meta Ads Dashboard</h1>
-  <span class="badge" id="date-range">Last 30 days</span>
+  <h1>Meta Ads · Yunoscales</h1>
   <button class="refresh-btn" id="refresh-btn" onclick="loadAll()">Refresh</button>
 </header>
 
-<main>
-  <div class="kpi-grid" id="kpi-grid">
-    <!-- populated by JS -->
+<div class="date-toolbar">
+  <div class="preset-group">
+    <button class="preset-btn" data-preset="last_7d">7D</button>
+    <button class="preset-btn" data-preset="last_14d">14D</button>
+    <button class="preset-btn active" data-preset="last_30d">30D</button>
+    <button class="preset-btn" data-preset="last_90d">90D</button>
+    <button class="preset-btn" data-preset="this_month">This Month</button>
+    <button class="preset-btn" data-preset="last_month">Last Month</button>
   </div>
+  <div class="date-divider"></div>
+  <div class="custom-range">
+    <input type="date" id="since-input" placeholder="From" />
+    <span>→</span>
+    <input type="date" id="until-input" placeholder="To" />
+    <button class="apply-btn" onclick="applyCustomRange()">Apply</button>
+  </div>
+  <span class="range-label" id="range-label">Last 30 days</span>
+</div>
+
+<main>
+  <div class="kpi-grid" id="kpi-grid"></div>
 
   <div class="section">
-    <div class="section-header">30-Day Trend</div>
+    <div class="section-header" id="trend-title">Trend</div>
     <div class="section-body">
-      <div class="chart-wrap">
-        <canvas id="trend-chart"></canvas>
-      </div>
+      <div class="chart-wrap"><canvas id="trend-chart"></canvas></div>
     </div>
   </div>
 
@@ -234,10 +301,11 @@
               <th data-col="ctr">CTR</th>
               <th data-col="cpc">CPC</th>
               <th data-col="cpm">CPM</th>
+              <th data-col="roas" class="roas-col">ROAS</th>
             </tr>
           </thead>
           <tbody id="campaign-body">
-            <tr><td colspan="7" style="padding:20px;color:#6b7280">Loading campaigns…</td></tr>
+            <tr><td colspan="8" style="padding:20px;color:#6b7280">Loading campaigns…</td></tr>
           </tbody>
         </table>
       </div>
@@ -246,15 +314,67 @@
 </main>
 
 <script>
-  // ── Formatters ──────────────────────────────────────────────────────────────
+  // ── Date range state ─────────────────────────────────────────────────────────
+  let activePreset = "last_30d";
+  let customSince  = null;
+  let customUntil  = null;
+
+  const PRESET_LABELS = {
+    last_7d:    "Last 7 days",
+    last_14d:   "Last 14 days",
+    last_30d:   "Last 30 days",
+    last_90d:   "Last 90 days",
+    this_month: "This month",
+    last_month: "Last month",
+  };
+
+  function dateQueryString() {
+    if (customSince && customUntil) return `since=${customSince}&until=${customUntil}`;
+    return `preset=${activePreset}`;
+  }
+
+  function rangeLabel() {
+    if (customSince && customUntil) return `${customSince} → ${customUntil}`;
+    return PRESET_LABELS[activePreset] || activePreset;
+  }
+
+  // Preset buttons
+  document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activePreset = btn.dataset.preset;
+      customSince = customUntil = null;
+      document.getElementById("since-input").value = "";
+      document.getElementById("until-input").value = "";
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("range-label").textContent = rangeLabel();
+      document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
+      loadAll();
+    });
+  });
+
+  function applyCustomRange() {
+    const since = document.getElementById("since-input").value;
+    const until = document.getElementById("until-input").value;
+    if (!since || !until) return;
+    customSince = since;
+    customUntil = until;
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("range-label").textContent = rangeLabel();
+    document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
+    loadAll();
+  }
+
+  // ── Formatters ───────────────────────────────────────────────────────────────
   const fmt = {
     currency: v => `$${Number(v).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2})}`,
     number:   v => Number(v).toLocaleString("en-US"),
     pct:      v => `${Number(v).toFixed(2)}%`,
     dollar:   v => `$${Number(v).toFixed(2)}`,
+    roas:     v => Number(v) === 0 ? "—" : `${Number(v).toFixed(2)}x`,
   };
 
-  // ── KPI config ──────────────────────────────────────────────────────────────
+  // ── KPI config ───────────────────────────────────────────────────────────────
   const KPI_DEFS = [
     { key: "spend",       label: "Total Spend",   format: fmt.currency, sub: "USD" },
     { key: "impressions", label: "Impressions",   format: fmt.number,   sub: "Total views" },
@@ -262,13 +382,13 @@
     { key: "ctr",         label: "CTR",           format: fmt.pct,      sub: "Click-through rate" },
     { key: "cpc",         label: "CPC",           format: fmt.dollar,   sub: "Cost per click" },
     { key: "cpm",         label: "CPM",           format: fmt.dollar,   sub: "Cost per 1k impressions" },
+    { key: "roas",        label: "ROAS",          format: fmt.roas,     sub: "Purchase return on ad spend", highlight: true },
   ];
 
-  // ── Render KPI cards ────────────────────────────────────────────────────────
+  // ── KPI cards ────────────────────────────────────────────────────────────────
   function renderSkeletonCards() {
-    const grid = document.getElementById("kpi-grid");
-    grid.innerHTML = KPI_DEFS.map(k => `
-      <div class="kpi-card skeleton">
+    document.getElementById("kpi-grid").innerHTML = KPI_DEFS.map(k => `
+      <div class="kpi-card skeleton${k.highlight ? " highlight" : ""}">
         <div class="label">${k.label}</div>
         <div class="value">&nbsp;</div>
         <div class="sub">&nbsp;</div>
@@ -276,24 +396,30 @@
   }
 
   function renderSummary(data) {
-    const grid = document.getElementById("kpi-grid");
-    grid.innerHTML = KPI_DEFS.map(k => `
-      <div class="kpi-card">
+    document.getElementById("kpi-grid").innerHTML = KPI_DEFS.map(k => `
+      <div class="kpi-card${k.highlight ? " highlight" : ""}">
         <div class="label">${k.label}</div>
         <div class="value">${k.format(data[k.key])}</div>
         <div class="sub">${k.sub}</div>
       </div>`).join("");
   }
 
-  // ── Render campaign table ───────────────────────────────────────────────────
+  // ── Campaign table ───────────────────────────────────────────────────────────
   let campaignData = [];
   let sortCol = "spend";
-  let sortAsc = false;
+  let sortAsc  = false;
 
   function renderCampaigns(rows) {
     campaignData = rows;
     sortAndRender();
     setupTableSort();
+  }
+
+  function roasColor(v) {
+    if (v === 0) return "color:var(--muted)";
+    if (v >= 3)  return "color:var(--green)";
+    if (v < 1)   return "color:var(--red)";
+    return "";
   }
 
   function sortAndRender() {
@@ -304,7 +430,7 @@
     });
     const tbody = document.getElementById("campaign-body");
     if (!sorted.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="padding:20px;color:#6b7280">No campaigns found for this period.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="padding:20px;color:#6b7280">No campaigns found for this period.</td></tr>`;
       return;
     }
     tbody.innerHTML = sorted.map(r => `
@@ -321,64 +447,49 @@
         <td class="num">${fmt.pct(r.ctr)}</td>
         <td class="num">${fmt.dollar(r.cpc)}</td>
         <td class="num">${fmt.dollar(r.cpm)}</td>
+        <td class="roas-val" style="${roasColor(r.roas)}">${fmt.roas(r.roas)}</td>
       </tr>`).join("");
   }
 
   function setupTableSort() {
     document.querySelectorAll("#campaign-table thead th[data-col]").forEach(th => {
-      th.addEventListener("click", () => {
+      th.onclick = () => {
         const col = th.dataset.col;
-        if (sortCol === col) { sortAsc = !sortAsc; }
-        else { sortCol = col; sortAsc = false; }
-        document.querySelectorAll("thead th").forEach(t => {
-          t.classList.remove("sorted", "asc");
-        });
+        sortAsc = sortCol === col ? !sortAsc : false;
+        sortCol = col;
+        document.querySelectorAll("#campaign-table thead th").forEach(t => t.classList.remove("sorted","asc"));
         th.classList.add("sorted");
         if (sortAsc) th.classList.add("asc");
         sortAndRender();
-      });
+      };
     });
   }
 
-  // ── Trend chart ─────────────────────────────────────────────────────────────
+  // ── Trend chart ──────────────────────────────────────────────────────────────
   let trendChart = null;
 
   function renderTrend(rows) {
-    const labels   = rows.map(r => r.date.slice(5));   // MM-DD
+    const labels   = rows.map(r => r.date.slice(5));
     const spendArr = rows.map(r => r.spend);
     const clickArr = rows.map(r => r.clicks);
-
     const ctx = document.getElementById("trend-chart").getContext("2d");
     if (trendChart) trendChart.destroy();
-
     trendChart = new Chart(ctx, {
       type: "line",
       data: {
         labels,
         datasets: [
           {
-            label: "Spend ($)",
-            data: spendArr,
-            borderColor: "#1877f2",
-            backgroundColor: "rgba(24,119,242,.08)",
-            borderWidth: 2,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            tension: 0.3,
-            fill: true,
-            yAxisID: "y",
+            label: "Spend ($)", data: spendArr,
+            borderColor: "#1877f2", backgroundColor: "rgba(24,119,242,.07)",
+            borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
+            tension: 0.3, fill: true, yAxisID: "y",
           },
           {
-            label: "Clicks",
-            data: clickArr,
-            borderColor: "#42b883",
-            backgroundColor: "rgba(66,184,131,.08)",
-            borderWidth: 2,
-            pointRadius: 3,
-            pointHoverRadius: 5,
-            tension: 0.3,
-            fill: true,
-            yAxisID: "y1",
+            label: "Clicks", data: clickArr,
+            borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,.07)",
+            borderWidth: 2, pointRadius: 3, pointHoverRadius: 5,
+            tension: 0.3, fill: true, yAxisID: "y1",
           },
         ],
       },
@@ -405,22 +516,23 @@
     });
   }
 
-  // ── Load all data ────────────────────────────────────────────────────────────
+  // ── Load all ─────────────────────────────────────────────────────────────────
   async function loadAll() {
     const btn = document.getElementById("refresh-btn");
     btn.disabled = true;
     btn.textContent = "Loading…";
     renderSkeletonCards();
-
+    const qs = dateQueryString();
     try {
       const [summary, campaigns, daily] = await Promise.all([
-        fetch("/api/summary").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
-        fetch("/api/campaigns").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
-        fetch("/api/daily").then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+        fetch(`/api/summary?${qs}`).then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+        fetch(`/api/campaigns?${qs}`).then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
+        fetch(`/api/daily?${qs}`).then(r => { if (!r.ok) throw new Error(r.statusText); return r.json(); }),
       ]);
       renderSummary(summary);
       renderCampaigns(campaigns);
       renderTrend(daily);
+      document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
     } catch (err) {
       document.getElementById("kpi-grid").innerHTML =
         `<div class="error-msg">Error loading data: ${err.message}. Check the server console.</div>`;
@@ -431,6 +543,7 @@
     }
   }
 
+  document.getElementById("trend-title").textContent = `Trend — ${rangeLabel()}`;
   loadAll();
 </script>
 </body>
