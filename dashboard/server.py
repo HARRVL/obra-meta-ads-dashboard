@@ -1,40 +1,91 @@
-"""Meta Ads Dashboard — local Flask server.
+"""Meta Ads Dashboard — Flask server (local + Vercel).
 
-Reads META_ACCESS_TOKEN and META_AD_ACCOUNT_ID from .env in the repo root.
-All Graph API calls are made server-side; the token is never sent to the browser.
+Reads META_ACCESS_TOKEN, META_AD_ACCOUNT_ID, SECRET_KEY, and DASHBOARD_PASSWORD
+from .env (local) or Vercel environment variables (production).
+
+All Graph API calls are server-side; the token never reaches the browser.
+All routes require a valid session (password login).
 
 Endpoints:
-  GET /              → serves static/index.html
-  GET /api/summary   → account-level KPIs for selected date range
-  GET /api/campaigns → campaign-level breakdown, sorted by spend desc
-  GET /api/daily     → day-by-day spend, impressions, clicks for selected range
+  GET  /login         → login page
+  POST /login         → password check, sets session
+  GET  /logout        → clears session
+  GET  /              → dashboard (auth required)
+  GET  /api/summary   → account-level KPIs
+  GET  /api/campaigns → campaign-level breakdown
+  GET  /api/daily     → day-by-day trend data
 
-Date range query params (all endpoints):
-  preset=last_7d|last_14d|last_30d|last_90d|this_month|last_month  (default: last_30d)
+Date range query params:
+  preset=last_7d|last_14d|last_30d|last_90d|this_month|last_month
   since=YYYY-MM-DD&until=YYYY-MM-DD  (custom range, overrides preset)
 """
 
 import os
 import sys
+from functools import wraps
 from pathlib import Path
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import (Flask, jsonify, redirect, render_template_string,
+                   request, send_from_directory, session, url_for)
 from dotenv import load_dotenv
-import requests
+import requests as http
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 
-META_TOKEN = os.getenv("META_ACCESS_TOKEN")
+META_TOKEN      = os.getenv("META_ACCESS_TOKEN")
 META_ACCOUNT_ID = os.getenv("META_AD_ACCOUNT_ID")
-GRAPH_BASE = "https://graph.facebook.com/v20.0"
+DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "")
+GRAPH_BASE      = "https://graph.facebook.com/v20.0"
+VALID_PRESETS   = {"last_7d", "last_14d", "last_30d", "last_90d", "this_month", "last_month"}
 
 app = Flask(__name__, static_folder="static")
+app.secret_key = os.getenv("SECRET_KEY", "change-me-in-production")
 
-VALID_PRESETS = {"last_7d", "last_14d", "last_30d", "last_90d", "this_month", "last_month"}
 
+# ── Auth ──────────────────────────────────────────────────────────────────────
+
+def require_auth(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get("authenticated"):
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return decorated
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        if request.form.get("password") == DASHBOARD_PASSWORD:
+            session["authenticated"] = True
+            return redirect(url_for("index"))
+        error = "Incorrect password."
+    return send_from_directory("static", "login.html") if not error else (
+        send_from_directory("static", "login.html").get_data().decode()
+        .replace("<!--ERROR-->", f'<p class="error">{error}</p>'),
+        401,
+        {"Content-Type": "text/html"}
+    )
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+# ── Pages ─────────────────────────────────────────────────────────────────────
+
+@app.route("/")
+@require_auth
+def index():
+    return send_from_directory("static", "index.html")
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
 
 def date_params() -> dict:
-    """Build Meta API date parameters from request query args."""
     since = request.args.get("since")
     until = request.args.get("until")
     if since and until:
@@ -46,7 +97,6 @@ def date_params() -> dict:
 
 
 def extract_roas(d: dict) -> float:
-    """Extract omni_purchase ROAS from a Meta insights row."""
     for item in d.get("purchase_roas", []):
         if item.get("action_type") == "omni_purchase":
             return round(float(item["value"]), 2)
@@ -54,19 +104,16 @@ def extract_roas(d: dict) -> float:
 
 
 def graph_get(path: str, params: dict) -> dict:
-    """Make an authenticated GET request to the Meta Graph API."""
     params = {**params, "access_token": META_TOKEN}
-    resp = requests.get(f"{GRAPH_BASE}{path}", params=params, timeout=30)
+    resp = http.get(f"{GRAPH_BASE}{path}", params=params, timeout=30)
     resp.raise_for_status()
     return resp.json()
 
 
-@app.route("/")
-def index():
-    return send_from_directory("static", "index.html")
-
+# ── API ───────────────────────────────────────────────────────────────────────
 
 @app.route("/api/summary")
+@require_auth
 def summary():
     data = graph_get(f"/act_{META_ACCOUNT_ID}/insights", {
         "fields": "spend,impressions,clicks,ctr,cpc,cpm,purchase_roas",
@@ -89,6 +136,7 @@ def summary():
 
 
 @app.route("/api/campaigns")
+@require_auth
 def campaigns():
     data = graph_get(f"/act_{META_ACCOUNT_ID}/insights", {
         "fields": "campaign_name,spend,impressions,clicks,ctr,cpc,cpm,purchase_roas",
@@ -113,6 +161,7 @@ def campaigns():
 
 
 @app.route("/api/daily")
+@require_auth
 def daily():
     data = graph_get(f"/act_{META_ACCOUNT_ID}/insights", {
         "fields": "date_start,spend,impressions,clicks",
@@ -137,5 +186,6 @@ if __name__ == "__main__":
     if missing:
         print(f"ERROR: missing from .env: {', '.join(missing)}", file=sys.stderr)
         sys.exit(1)
-    print("Dashboard → http://localhost:5050")
-    app.run(port=5050, debug=False)
+    port = int(os.getenv("PORT", 5050))
+    print(f"Dashboard → http://localhost:{port}")
+    app.run(port=port, debug=False)
