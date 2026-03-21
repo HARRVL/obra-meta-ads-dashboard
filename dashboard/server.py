@@ -38,7 +38,8 @@ DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "")
 GRAPH_BASE      = "https://graph.facebook.com/v20.0"
 VALID_PRESETS   = {"last_7d", "last_14d", "last_30d", "last_90d", "this_month", "last_month"}
 
-app = Flask(__name__, static_folder="static")
+STATIC_DIR = Path(__file__).parent / "static"
+app = Flask(__name__, static_folder=str(STATIC_DIR))
 app.secret_key = os.getenv("SECRET_KEY", "change-me-in-production")
 
 
@@ -61,12 +62,10 @@ def login():
             session["authenticated"] = True
             return redirect(url_for("index"))
         error = "Incorrect password."
-    return send_from_directory("static", "login.html") if not error else (
-        send_from_directory("static", "login.html").get_data().decode()
-        .replace("<!--ERROR-->", f'<p class="error">{error}</p>'),
-        401,
-        {"Content-Type": "text/html"}
-    )
+    html = (STATIC_DIR / "login.html").read_text()
+    if error:
+        html = html.replace("<!--ERROR-->", f'<p class="error">{error}</p>')
+    return html, (401 if error else 200), {"Content-Type": "text/html"}
 
 
 @app.route("/logout")
@@ -80,7 +79,7 @@ def logout():
 @app.route("/")
 @require_auth
 def index():
-    return send_from_directory("static", "index.html")
+    return send_from_directory(str(STATIC_DIR), "index.html")
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
